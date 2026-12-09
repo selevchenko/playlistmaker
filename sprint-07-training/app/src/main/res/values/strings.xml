@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Sprint 7 Training</string>
+
+    <string name="tab_practice">Практика</string>
+    <string name="tab_pager">Pager</string>
+    <string name="tab_tabs">Вкладки</string>
+
+    <string name="fab_add">Открыть панель</string>
+    <string name="bottom_sheet_text">Это панель ModalBottomSheet</string>
+    <string name="bottom_sheet_icon">Иконка панели</string>
+
+    <string name="page_number">Страница экрана: %1$d</string>
+    <string name="tab_zero">Вкладка 0</string>
+    <string name="tab_one">Вкладка 1</string>
+    <string name="tab_two">Вкладка 2</string>
+</resources>
