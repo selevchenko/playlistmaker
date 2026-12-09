@@ -13,7 +13,14 @@
 
     <!-- Экран поиска -->
     <string name="search_hint">Поиск</string>
+    <string name="search_icon">Искать</string>
     <string name="clear_query">Очистить поисковый запрос</string>
+    <string name="no_tracks_found">Ничего не найдено</string>
+    <string name="check_connection">Проверьте подключение к интернету</string>
+    <string name="open_track">Открыть трек</string>
+
+    <!-- Экран деталей трека -->
+    <string name="track_details_title">Детали трека</string>
 
     <!-- Экран настроек -->
     <string name="setting_theme">Тёмная тема</string>
@@ -35,7 +42,4 @@
 
     <string name="no_app_to_handle">На устройстве нет приложения, которое может выполнить это действие</string>
 
-    <!-- Заглушки для экранов следующих спринтов -->
-    <string name="favorites_stub">Экран Избранного</string>
-    <string name="playlists_stub">Экран Плейлистов</string>
 </resources>
