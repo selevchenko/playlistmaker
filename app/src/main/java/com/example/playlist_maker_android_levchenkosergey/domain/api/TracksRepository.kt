@@ -1,12 +1,19 @@
 package com.example.playlist_maker_android_levchenkosergey.domain.api
 
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Track
+import kotlinx.coroutines.flow.Flow
 
-/**
- * Репозиторий поиска треков.
- */
 interface TracksRepository {
 
-    /** Ищет треки по названию или имени исполнителя. */
-    suspend fun searchTracksContains(expression: String): List<Track>
+    suspend fun searchTracks(expression: String): List<Track>
+
+    fun getTrackByNameAndArtist(track: Track): Flow<Track?>
+
+    fun getFavoriteTracks(): Flow<List<Track>>
+
+    suspend fun insertTrackToPlaylist(track: Track, playlistId: Long)
+
+    suspend fun deleteTrackFromPlaylist(track: Track)
+
+    suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean)
 }

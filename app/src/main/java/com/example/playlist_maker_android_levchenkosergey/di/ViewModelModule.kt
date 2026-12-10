@@ -1,5 +1,6 @@
 package com.example.playlist_maker_android_levchenkosergey.di
 
+import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.SearchViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -9,6 +10,9 @@ import org.koin.dsl.module
  */
 val viewModelModule = module {
     viewModel {
-        SearchViewModel(get())
+        SearchViewModel(get(), get())
+    }
+    viewModel {
+        PlaylistsViewModel(get(), get())
     }
 }

@@ -9,9 +9,12 @@ import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Track
 import com.example.playlist_maker_android_levchenkosergey.ui.components.StubScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.main.MainScreen
+import com.example.playlist_maker_android_levchenkosergey.ui.playlists.NewPlaylistScreen
+import com.example.playlist_maker_android_levchenkosergey.ui.playlists.PlaylistsScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.search.DetailsScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.search.SearchScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.setting.SettingsScreen
+import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.SearchViewModel
 import com.google.gson.Gson
 
@@ -22,7 +25,8 @@ import com.google.gson.Gson
 fun PlaylistHost(
     navController: NavHostController,
     gson: Gson,
-    searchViewModel: SearchViewModel
+    searchViewModel: SearchViewModel,
+    playlistsViewModel: PlaylistsViewModel
 ) {
 
     fun navigateTo(screen: Screen) {
@@ -64,6 +68,7 @@ fun PlaylistHost(
                 val track = gson.fromJson(trackJson, Track::class.java)
                 DetailsScreen(
                     track = track,
+                    playlistsViewModel = playlistsViewModel,
                     onBackClick = { navigateBack() }
                 )
             }
@@ -81,8 +86,19 @@ fun PlaylistHost(
         }
 
         composable(route = Screen.Playlists.route) {
-            StubScreen(
-                titleText = R.string.menu_playlists,
+            PlaylistsScreen(
+                playlistsViewModel = playlistsViewModel,
+                onAddPlaylistClick = { navigateTo(Screen.NewPlaylist) },
+                onBackClick = { navigateBack() }
+            )
+        }
+
+        composable(route = Screen.NewPlaylist.route) {
+            NewPlaylistScreen(
+                onSave = { name, description ->
+                    playlistsViewModel.createNewPlayList(name, description)
+                    navigateBack()
+                },
                 onBackClick = { navigateBack() }
             )
         }
