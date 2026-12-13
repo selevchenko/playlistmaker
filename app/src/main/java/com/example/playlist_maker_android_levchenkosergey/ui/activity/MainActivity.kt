@@ -7,28 +7,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.navigation.compose.rememberNavController
 import com.example.playlist_maker_android_levchenkosergey.ui.navigation.PlaylistHost
-import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
-import com.example.playlist_maker_android_levchenkosergey.ui.view_model.SearchViewModel
+import com.example.playlist_maker_android_levchenkosergey.ui.theme.Typography
 import com.google.gson.Gson
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
  * Единственная Activity приложения.
  */
 class MainActivity : ComponentActivity() {
 
-    private val searchViewModel: SearchViewModel by viewModel()
-    private val playlistsViewModel: PlaylistsViewModel by viewModel()
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            MaterialTheme(typography = Typography) {
                 PlaylistHost(
                     navController = rememberNavController(),
-                    gson = remember { Gson() },
-                    searchViewModel = searchViewModel,
-                    playlistsViewModel = playlistsViewModel
+                    gson = remember { Gson() }
                 )
             }
         }

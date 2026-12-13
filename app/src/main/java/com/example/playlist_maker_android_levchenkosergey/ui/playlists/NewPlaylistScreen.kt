@@ -24,12 +24,15 @@ import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.ui.components.ScreenHeader
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistBlue
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
+import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun NewPlaylistScreen(
-    onSave: (String, String) -> Unit,
+    onPlaylistCreated: () -> Unit,
     onBackClick: () -> Unit
 ) {
+    val playlistsViewModel: PlaylistsViewModel = koinViewModel()
     var name by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
 
@@ -69,7 +72,10 @@ fun NewPlaylistScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { onSave(name.trim(), description.trim()) },
+                onClick = {
+                    playlistsViewModel.createNewPlayList(name.trim(), description.trim())
+                    onPlaylistCreated()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

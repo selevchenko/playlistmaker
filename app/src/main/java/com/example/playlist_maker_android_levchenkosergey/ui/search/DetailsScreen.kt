@@ -51,6 +51,7 @@ import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearc
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
+import org.koin.androidx.compose.koinViewModel
 
 /**
  * Экран деталей трека.
@@ -59,9 +60,9 @@ import com.example.playlist_maker_android_levchenkosergey.ui.view_model.Playlist
 @Composable
 fun DetailsScreen(
     track: Track,
-    playlistsViewModel: PlaylistsViewModel,
     onBackClick: () -> Unit
 ) {
+    val playlistsViewModel: PlaylistsViewModel = koinViewModel()
     var isFavorite by remember(track.id) { mutableStateOf(track.favorite) }
     var showBottomSheet by remember { mutableStateOf(false) }
     val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())

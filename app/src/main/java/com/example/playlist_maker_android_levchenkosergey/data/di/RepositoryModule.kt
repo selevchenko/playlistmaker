@@ -17,10 +17,10 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single { DatabaseMock() }
 
-    factory<NetworkClient> {
+    single<NetworkClient> {
         RetrofitNetworkClient()
     }
-    factory<TracksRepository> {
+    single<TracksRepository> {
         TracksRepositoryImpl(get())
     }
     factory<PlaylistsRepository> {

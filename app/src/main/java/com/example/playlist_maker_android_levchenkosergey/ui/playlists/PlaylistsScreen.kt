@@ -43,13 +43,14 @@ import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearc
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun PlaylistsScreen(
-    playlistsViewModel: PlaylistsViewModel,
     onAddPlaylistClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
+    val playlistsViewModel: PlaylistsViewModel = koinViewModel()
     val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())
 
     Box(

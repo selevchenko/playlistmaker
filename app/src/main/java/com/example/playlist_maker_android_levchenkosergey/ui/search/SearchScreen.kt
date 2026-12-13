@@ -56,16 +56,17 @@ import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextP
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.SearchState
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.SearchViewModel
+import org.koin.androidx.compose.koinViewModel
 
 /**
  * Экран поиска треков.
  */
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel,
     onTrackClick: (Track) -> Unit,
     onBackClick: () -> Unit
 ) {
+    val searchViewModel: SearchViewModel = koinViewModel()
     val screenState by searchViewModel.searchScreenState.collectAsState()
 
     var query by rememberSaveable { mutableStateOf("") }
