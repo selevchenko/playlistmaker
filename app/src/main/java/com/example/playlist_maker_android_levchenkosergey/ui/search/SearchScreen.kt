@@ -1,7 +1,6 @@
 package com.example.playlist_maker_android_levchenkosergey.ui.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,9 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,25 +31,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Track
 import com.example.playlist_maker_android_levchenkosergey.ui.components.ScreenHeader
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistBlue
-import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistChevron
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistHint
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearchField
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
@@ -71,21 +68,21 @@ fun SearchScreen(
 ) {
     val screenState by searchViewModel.searchScreenState.collectAsState()
 
-    // Запрос переживает поворот экрана.
     var query by rememberSaveable { mutableStateOf("") }
+    var historyList by remember { mutableStateOf<List<String>>(emptyList()) }
+    var isFocused by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
 
-    // Новый вход с пустым полем не должен показывать старые результаты.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(query) {
+        searchViewModel.updateQuery(query)
         if (query.isEmpty()) {
-            searchViewModel.clearSearch()
+            historyList = searchViewModel.getHistoryList()
         }
     }
 
-    val runSearch = {
-        if (query.isNotEmpty()) {
-            searchViewModel.searchTracks(query)
+    LaunchedEffect(screenState) {
+        if (screenState is SearchState.Success) {
             focusManager.clearFocus()
         }
     }
@@ -114,9 +111,7 @@ fun SearchScreen(
                 imageVector = Icons.Default.Search,
                 contentDescription = stringResource(R.string.search_icon),
                 tint = PlaylistHint,
-                modifier = Modifier
-                    .size(18.dp)
-                    .clickable(onClick = runSearch)
+                modifier = Modifier.size(18.dp)
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -133,10 +128,6 @@ fun SearchScreen(
                     value = query,
                     onValueChange = { newValue ->
                         query = newValue
-                        // Стёрли запрос — результаты больше не актуальны.
-                        if (newValue.isEmpty()) {
-                            searchViewModel.clearSearch()
-                        }
                     },
                     singleLine = true,
                     textStyle = TextStyle(
@@ -145,8 +136,12 @@ fun SearchScreen(
                     ),
                     cursorBrush = SolidColor(PlaylistBlue),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { runSearch() }),
-                    modifier = Modifier.fillMaxWidth()
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focusState ->
+                            isFocused = focusState.isFocused
+                        }
                 )
             }
 
@@ -168,6 +163,13 @@ fun SearchScreen(
             }
         }
 
+        if (isFocused && query.isEmpty() && historyList.isNotEmpty()) {
+            HistoryRequests(
+                historyList = historyList,
+                onClick = { word -> query = word }
+            )
+        }
+
         SearchResults(
             screenState = screenState,
             onTrackClick = onTrackClick,
@@ -179,9 +181,6 @@ fun SearchScreen(
     }
 }
 
-/**
- * Результаты поиска по состоянию экрана.
- */
 @Composable
 private fun SearchResults(
     screenState: SearchState,
@@ -233,9 +232,6 @@ private fun SearchResults(
     }
 }
 
-/**
- * Сообщение на весь экран.
- */
 @Composable
 private fun InformerState(
     titleText: String,
@@ -265,78 +261,5 @@ private fun InformerState(
                 textAlign = TextAlign.Center
             )
         }
-    }
-}
-
-/**
- * Строка трека в результатах поиска.
- */
-@Composable
-private fun TrackListItem(
-    track: Track,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(PlaylistSearchField),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = null,
-                tint = PlaylistHint,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.trackName,
-                fontSize = 16.sp,
-                color = PlaylistTextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = track.artistName,
-                    fontSize = 11.sp,
-                    color = PlaylistHint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Text(
-                    text = "•",
-                    fontSize = 11.sp,
-                    color = PlaylistHint,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-                Text(
-                    text = track.trackTime,
-                    fontSize = 11.sp,
-                    color = PlaylistHint,
-                    maxLines = 1
-                )
-            }
-        }
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = stringResource(R.string.open_track),
-            tint = PlaylistChevron,
-            modifier = Modifier.size(24.dp)
-        )
     }
 }
