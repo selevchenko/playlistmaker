@@ -1,7 +1,8 @@
 package com.example.playlist_maker_android_levchenkosergey.ui.search
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,16 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,8 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -103,78 +99,95 @@ fun SearchScreen(
             onBackClick = onBackClick
         )
 
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(52.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(PlaylistSearchField)
-                .padding(start = 12.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.search_icon),
-                tint = PlaylistHint,
-                modifier = Modifier.size(18.dp)
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Box(modifier = Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.search_hint),
-                        fontSize = 16.sp,
-                        color = PlaylistHint
-                    )
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = { newValue ->
-                        query = newValue
-                    },
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontSize = 16.sp,
-                        color = PlaylistTextPrimary
-                    ),
-                    cursorBrush = SolidColor(PlaylistBlue),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(PlaylistSearchField)
+            ) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onFocusChanged { focusState ->
-                            isFocused = focusState.isFocused
-                        }
-                )
-            }
-
-            if (query.isNotEmpty()) {
-                IconButton(
-                    onClick = {
-                        query = ""
-                        searchViewModel.clearSearch()
-                        focusManager.clearFocus()
-                    },
-                    modifier = Modifier.size(32.dp)
+                        .height(36.dp)
+                        .padding(start = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(R.string.clear_query),
-                        tint = PlaylistHint,
-                        modifier = Modifier.size(18.dp)
+                    Image(
+                        painter = painterResource(R.drawable.ic_search_field),
+                        contentDescription = stringResource(R.string.search_icon),
+                        modifier = Modifier.size(16.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_hint),
+                                fontSize = 16.sp,
+                                color = PlaylistHint
+                            )
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { newValue ->
+                                query = newValue
+                            },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                fontSize = 16.sp,
+                                color = PlaylistTextPrimary
+                            ),
+                            cursorBrush = SolidColor(PlaylistBlue),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { focusState ->
+                                    isFocused = focusState.isFocused
+                                }
+                        )
+                    }
+
+                    if (query.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 40.dp, height = 36.dp)
+                                .clickable {
+                                    query = ""
+                                    searchViewModel.clearSearch()
+                                    focusManager.clearFocus()
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_clear),
+                                contentDescription = stringResource(R.string.clear_query),
+                                modifier = Modifier.size(width = 40.dp, height = 36.dp)
+                            )
+                        }
+                    }
+                }
+
+                if (isFocused && query.isEmpty() && historyList.isNotEmpty()) {
+                    HorizontalDivider(
+                        color = PlaylistHint.copy(alpha = 0.4f),
+                        thickness = 1.dp
+                    )
+                    HistoryRequests(
+                        historyList = historyList,
+                        onClick = { word -> query = word }
                     )
                 }
             }
-        }
-
-        if (isFocused && query.isEmpty() && historyList.isNotEmpty()) {
-            HistoryRequests(
-                historyList = historyList,
-                onClick = { word -> query = word }
-            )
         }
 
         SearchResults(
@@ -184,7 +197,6 @@ fun SearchScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(top = 16.dp)
         )
     }
 }
@@ -212,15 +224,14 @@ private fun SearchResults(
             val tracks = screenState.foundList
             if (tracks.isEmpty()) {
                 InformerState(
-                    icon = Icons.Default.SearchOff,
+                    imageRes = R.drawable.ic_no_results,
                     titleText = stringResource(R.string.no_tracks_found),
                     modifier = modifier
                 )
             } else {
                 LazyColumn(
                     modifier = modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    contentPadding = PaddingValues(top = 24.dp, bottom = 16.dp)
                 ) {
                     items(items = tracks, key = { track -> track.id }) { track ->
                         TrackListItem(
@@ -234,7 +245,7 @@ private fun SearchResults(
 
         is SearchState.Fail -> {
             InformerState(
-                icon = Icons.Default.CloudOff,
+                imageRes = R.drawable.ic_search_error,
                 titleText = stringResource(R.string.server_error),
                 buttonText = stringResource(R.string.refresh),
                 onButtonClick = onRetry,
@@ -246,7 +257,7 @@ private fun SearchResults(
 
 @Composable
 private fun InformerState(
-    icon: ImageVector,
+    imageRes: Int,
     titleText: String,
     modifier: Modifier = Modifier,
     buttonText: String? = null,
@@ -254,19 +265,18 @@ private fun InformerState(
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .fillMaxWidth()
+            .padding(top = 113.dp, start = 16.dp, end = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = icon,
+        Image(
+            painter = painterResource(imageRes),
             contentDescription = null,
-            tint = PlaylistHint,
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(width = 102.dp, height = 113.dp),
+            contentScale = ContentScale.Fit
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = titleText,
@@ -276,9 +286,10 @@ private fun InformerState(
         )
 
         if (buttonText != null && onButtonClick != null) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onButtonClick,
+                shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PlaylistBlue,
                     contentColor = PlaylistWhite

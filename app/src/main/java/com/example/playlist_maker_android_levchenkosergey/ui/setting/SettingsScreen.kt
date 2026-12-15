@@ -5,35 +5,32 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.ui.components.ScreenHeader
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistBlue
-import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistHint
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearchField
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
@@ -62,12 +59,15 @@ fun SettingsScreen(onBackClick: () -> Unit) {
             onBackClick = onBackClick
         )
 
+        Spacer(modifier = Modifier.height(24.dp))
+
         SettingsRow(
             title = stringResource(R.string.setting_theme),
             trailing = {
                 Switch(
                     checked = false,
                     onCheckedChange = { },
+                    modifier = Modifier.scale(0.67f),
                     colors = SwitchDefaults.colors(
                         checkedTrackColor = PlaylistBlue,
                         uncheckedTrackColor = PlaylistSearchField
@@ -78,13 +78,13 @@ fun SettingsScreen(onBackClick: () -> Unit) {
 
         SettingsRow(
             title = stringResource(R.string.setting_share),
-            icon = Icons.Default.Share,
+            iconRes = R.drawable.ic_share,
             onClick = { shareApp(context, shareText, nothingFound) }
         )
 
         SettingsRow(
             title = stringResource(R.string.setting_write_support),
-            icon = Icons.Default.SupportAgent,
+            iconRes = R.drawable.ic_support,
             onClick = {
                 writeToSupport(context, supportEmail, supportSubject, supportBody, nothingFound)
             }
@@ -92,7 +92,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
 
         SettingsRow(
             title = stringResource(R.string.setting_terms),
-            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            iconRes = R.drawable.ic_chevron_right,
             onClick = { openTerms(context, termsUrl, nothingFound) }
         )
     }
@@ -104,7 +104,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
 @Composable
 private fun SettingsRow(
     title: String,
-    icon: ImageVector? = null,
+    iconRes: Int? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
@@ -125,10 +125,9 @@ private fun SettingsRow(
 
         when {
             trailing != null -> trailing()
-            icon != null -> Icon(
-                imageVector = icon,
+            iconRes != null -> Image(
+                painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = PlaylistHint,
                 modifier = Modifier.size(24.dp)
             )
         }

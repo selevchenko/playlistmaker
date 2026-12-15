@@ -1,5 +1,6 @@
 package com.example.playlist_maker_android_levchenkosergey.ui.playlists
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,12 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,17 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
 import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Playlist
 import com.example.playlist_maker_android_levchenkosergey.ui.components.ScreenHeader
-import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistDivider
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistHint
-import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearchField
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistWhite
 import com.example.playlist_maker_android_levchenkosergey.ui.view_model.PlaylistsViewModel
@@ -71,8 +67,8 @@ fun PlaylistsScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
+                    start = 12.dp,
+                    end = 12.dp,
                     bottom = 96.dp
                 )
             ) {
@@ -81,23 +77,24 @@ fun PlaylistsScreen(
                         playlist = playlist,
                         onClick = { onPlaylistClick(playlist.id) }
                     )
-                    HorizontalDivider(color = PlaylistDivider, thickness = 0.5.dp)
                 }
             }
         }
 
-        FloatingActionButton(
+        Box(
             modifier = Modifier
-                .padding(32.dp)
-                .align(Alignment.BottomEnd),
-            onClick = onAddPlaylistClick,
-            containerColor = Color.Gray,
-            contentColor = Color.White,
-            shape = CircleShape
+                .padding(end = 18.dp, bottom = 32.dp)
+                .align(Alignment.BottomEnd)
+                .size(51.dp)
+                .clip(CircleShape)
+                .background(Color(0x401A1B22))
+                .clickable(onClick = onAddPlaylistClick),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.add_playlist)
+            Image(
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = stringResource(R.string.add_playlist),
+                modifier = Modifier.size(24.dp)
             )
         }
     }
@@ -116,20 +113,25 @@ private fun PlaylistListItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(PlaylistSearchField),
+            modifier = Modifier.size(45.dp),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.QueueMusic,
-                contentDescription = null,
-                tint = PlaylistHint,
-                modifier = Modifier.size(24.dp)
-            )
+            if (playlist.coverImageUri == null) {
+                PlaylistCoverPlaceholder()
+            } else {
+                SubcomposeAsyncImage(
+                    model = playlist.coverImageUri,
+                    contentDescription = playlist.name,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(4.dp)),
+                    contentScale = ContentScale.Crop,
+                    loading = { PlaylistCoverPlaceholder() },
+                    error = { PlaylistCoverPlaceholder() }
+                )
+            }
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.name,
@@ -149,4 +151,14 @@ private fun PlaylistListItem(
             )
         }
     }
+}
+
+@Composable
+private fun PlaylistCoverPlaceholder() {
+    Image(
+        painter = painterResource(R.drawable.ic_add_photo),
+        contentDescription = null,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Fit
+    )
 }

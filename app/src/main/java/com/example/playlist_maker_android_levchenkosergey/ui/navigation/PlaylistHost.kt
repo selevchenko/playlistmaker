@@ -8,10 +8,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Track
-import com.example.playlist_maker_android_levchenkosergey.ui.components.StubScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.main.MainScreen
+import com.example.playlist_maker_android_levchenkosergey.ui.playlists.FavoritesScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.playlists.NewPlaylistScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.playlists.PlaylistScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.playlists.PlaylistsScreen
@@ -79,9 +78,11 @@ fun PlaylistHost(
         }
 
         composable(route = Screen.Favorites.route) {
-            StubScreen(
-                titleText = R.string.menu_favorites,
-                onBackClick = { navigateBack() }
+            FavoritesScreen(
+                onTrackClick = { track ->
+                    val trackJson = Uri.encode(gson.toJson(track))
+                    navController.navigate("${Screen.Details.route}/$trackJson")
+                }
             )
         }
 
