@@ -21,7 +21,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -151,6 +156,7 @@ fun SearchScreen(
                     onClick = {
                         query = ""
                         searchViewModel.clearSearch()
+                        focusManager.clearFocus()
                     },
                     modifier = Modifier.size(32.dp)
                 ) {
@@ -174,6 +180,7 @@ fun SearchScreen(
         SearchResults(
             screenState = screenState,
             onTrackClick = onTrackClick,
+            onRetry = searchViewModel::retrySearch,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -186,6 +193,7 @@ fun SearchScreen(
 private fun SearchResults(
     screenState: SearchState,
     onTrackClick: (Track) -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (screenState) {
@@ -204,6 +212,7 @@ private fun SearchResults(
             val tracks = screenState.foundList
             if (tracks.isEmpty()) {
                 InformerState(
+                    icon = Icons.Default.SearchOff,
                     titleText = stringResource(R.string.no_tracks_found),
                     modifier = modifier
                 )
@@ -225,8 +234,10 @@ private fun SearchResults(
 
         is SearchState.Fail -> {
             InformerState(
-                titleText = screenState.error,
-                subtitleText = stringResource(R.string.check_connection),
+                icon = Icons.Default.CloudOff,
+                titleText = stringResource(R.string.server_error),
+                buttonText = stringResource(R.string.refresh),
+                onButtonClick = onRetry,
                 modifier = modifier
             )
         }
@@ -235,9 +246,11 @@ private fun SearchResults(
 
 @Composable
 private fun InformerState(
+    icon: ImageVector,
     titleText: String,
-    subtitleText: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buttonText: String? = null,
+    onButtonClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -246,6 +259,15 @@ private fun InformerState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = PlaylistHint,
+            modifier = Modifier.size(120.dp)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = titleText,
             fontSize = 18.sp,
@@ -253,14 +275,17 @@ private fun InformerState(
             textAlign = TextAlign.Center
         )
 
-        subtitleText?.let { subtitle ->
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = subtitle,
-                fontSize = 14.sp,
-                color = PlaylistHint,
-                textAlign = TextAlign.Center
-            )
+        if (buttonText != null && onButtonClick != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onButtonClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PlaylistBlue,
+                    contentColor = PlaylistWhite
+                )
+            ) {
+                Text(text = buttonText)
+            }
         }
     }
 }

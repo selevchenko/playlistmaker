@@ -9,6 +9,7 @@ enum class Screen(val route: String) {
     Settings("settings"),
     Favorites("favorites"),
     Playlists("playlists"),
+    Playlist("playlist"),
     NewPlaylist("new_playlist"),
     Details("details")
 }

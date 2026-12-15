@@ -64,12 +64,21 @@ class SearchViewModel(
 
     suspend fun getHistoryList(): List<String> = searchHistoryRepository.getHistory()
 
-    private fun performSearch(request: String) {
+    fun retrySearch() {
+        val query = _searchQuery.value
+        if (query.isNotEmpty()) {
+            performSearch(query, addToHistory = false)
+        }
+    }
+
+    private fun performSearch(request: String, addToHistory: Boolean = true) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch(Dispatchers.IO) {
             try {
                 _searchScreenState.value = SearchState.Searching
-                searchHistoryRepository.addToHistory(request)
+                if (addToHistory) {
+                    searchHistoryRepository.addToHistory(request)
+                }
                 val list = trackRepository.searchTracks(expression = request)
                 _searchScreenState.value = SearchState.Success(foundList = list)
             } catch (e: CancellationException) {

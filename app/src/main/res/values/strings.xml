@@ -15,7 +15,9 @@
     <string name="search_hint">Поиск</string>
     <string name="search_icon">Искать</string>
     <string name="clear_query">Очистить поисковый запрос</string>
-    <string name="no_tracks_found">Ничего не найдено</string>
+    <string name="no_tracks_found">Ничего не нашлось</string>
+    <string name="server_error">Произошла ошибка</string>
+    <string name="refresh">Обновить</string>
     <string name="check_connection">Проверьте подключение к интернету</string>
     <string name="open_track">Открыть трек</string>
 

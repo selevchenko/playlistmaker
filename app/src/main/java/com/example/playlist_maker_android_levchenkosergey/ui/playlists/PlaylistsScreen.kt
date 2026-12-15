@@ -1,6 +1,7 @@
 package com.example.playlist_maker_android_levchenkosergey.ui.playlists
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,6 +49,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun PlaylistsScreen(
     onAddPlaylistClick: () -> Unit,
+    onPlaylistClick: (Long) -> Unit,
     onBackClick: () -> Unit
 ) {
     val playlistsViewModel: PlaylistsViewModel = koinViewModel()
@@ -75,7 +77,10 @@ fun PlaylistsScreen(
                 )
             ) {
                 items(items = playlists, key = { playlist -> playlist.id }) { playlist ->
-                    PlaylistListItem(playlist = playlist)
+                    PlaylistListItem(
+                        playlist = playlist,
+                        onClick = { onPlaylistClick(playlist.id) }
+                    )
                     HorizontalDivider(color = PlaylistDivider, thickness = 0.5.dp)
                 }
             }
@@ -99,10 +104,14 @@ fun PlaylistsScreen(
 }
 
 @Composable
-private fun PlaylistListItem(playlist: Playlist) {
+private fun PlaylistListItem(
+    playlist: Playlist,
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

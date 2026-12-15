@@ -2,19 +2,25 @@ package com.example.playlist_maker_android_levchenkosergey.ui.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.playlist_maker_android_levchenkosergey.R
 import com.example.playlist_maker_android_levchenkosergey.domain.model.Track
 import com.example.playlist_maker_android_levchenkosergey.ui.components.StubScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.main.MainScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.playlists.NewPlaylistScreen
+import com.example.playlist_maker_android_levchenkosergey.ui.playlists.PlaylistScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.playlists.PlaylistsScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.search.DetailsScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.search.SearchScreen
 import com.example.playlist_maker_android_levchenkosergey.ui.setting.SettingsScreen
 import com.google.gson.Gson
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
  * Навигация приложения.
@@ -82,6 +88,29 @@ fun PlaylistHost(
         composable(route = Screen.Playlists.route) {
             PlaylistsScreen(
                 onAddPlaylistClick = { navigateTo(Screen.NewPlaylist) },
+                onPlaylistClick = { playlistId ->
+                    navController.navigate("${Screen.Playlist.route}/$playlistId")
+                },
+                onBackClick = { navigateBack() }
+            )
+        }
+
+        composable(
+            route = "${Screen.Playlist.route}/{playlistId}",
+            arguments = listOf(
+                navArgument("playlistId") {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
+            PlaylistScreen(
+                modifier = Modifier,
+                playlistViewModel = koinViewModel { parametersOf(playlistId) },
+                onTrackClick = { track ->
+                    val trackJson = Uri.encode(gson.toJson(track))
+                    navController.navigate("${Screen.Details.route}/$trackJson")
+                },
                 onBackClick = { navigateBack() }
             )
         }

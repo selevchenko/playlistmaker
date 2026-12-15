@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistChevr
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistHint
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistSearchField
 import com.example.playlist_maker_android_levchenkosergey.ui.theme.PlaylistTextPrimary
+import coil.compose.SubcomposeAsyncImage
 
 @Composable
 fun TrackListItem(
@@ -50,12 +53,18 @@ fun TrackListItem(
                 .background(PlaylistSearchField),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = null,
-                tint = PlaylistHint,
-                modifier = Modifier.size(22.dp)
-            )
+            if (track.image.isBlank()) {
+                TrackCoverPlaceholder()
+            } else {
+                SubcomposeAsyncImage(
+                    model = track.image,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    loading = { TrackCoverPlaceholder() },
+                    error = { TrackCoverPlaceholder() }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -97,6 +106,21 @@ fun TrackListItem(
             contentDescription = stringResource(R.string.open_track),
             tint = PlaylistChevron,
             modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+@Composable
+private fun TrackCoverPlaceholder() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.MusicNote,
+            contentDescription = null,
+            tint = PlaylistHint,
+            modifier = Modifier.size(22.dp)
         )
     }
 }
